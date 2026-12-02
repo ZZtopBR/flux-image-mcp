@@ -1,5 +1,9 @@
 # FLUX Image Generator — MCP Tool for Claude
 
+[![tests](https://github.com/ZZtopBR/flux-image-mcp/actions/workflows/tests.yml/badge.svg)](https://github.com/ZZtopBR/flux-image-mcp/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 Generate images directly inside Claude using [FLUX.1-schnell](https://huggingface.co/black-forest-labs/FLUX.1-schnell) — one of the best open-source image models available today.
 
 Claude doesn't generate images natively. This tool bridges that gap: install it once and Claude will be able to create images on demand from any conversation.
@@ -27,15 +31,15 @@ Claude: [calls generate_image tool] → saves the image locally and confirms
 
 ## Installation
 
-### 1. Clone and set up
+### 1. Nothing to clone
+
+With [uv](https://docs.astral.sh/uv/) installed, Claude starts the server straight from GitHub (step 3). If you prefer pip:
 
 ```bash
-git clone https://github.com/ZZtopBR/flux-image-mcp.git
-cd flux-image-mcp
-python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+pip install git+https://github.com/ZZtopBR/flux-image-mcp
 ```
+
+That gives two commands: `flux-image-mcp` (the server) and `flux-image` (the standalone CLI).
 
 ### 2. Get your HuggingFace token
 
@@ -49,10 +53,8 @@ pip install -r requirements.txt
 #### Claude Code CLI
 
 ```bash
-export HF_TOKEN=hf_your_token_here
-claude mcp add flux-image-generator -s user \
-  -- /path/to/flux-image-mcp/venv/bin/python \
-     /path/to/flux-image-mcp/server.py
+claude mcp add flux-image-generator -s user -e HF_TOKEN=hf_your_token_here \
+  -- uvx --from git+https://github.com/ZZtopBR/flux-image-mcp flux-image-mcp
 ```
 
 #### Claude Desktop
@@ -63,15 +65,15 @@ Add to your `claude_desktop_config.json`:
 {
   "mcpServers": {
     "flux-image-generator": {
-      "command": "/path/to/flux-image-mcp/venv/bin/python",
-      "args": ["/path/to/flux-image-mcp/server.py"],
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/ZZtopBR/flux-image-mcp", "flux-image-mcp"],
       "env": { "HF_TOKEN": "hf_your_token_here" }
     }
   }
 }
 ```
 
-Restart Claude Desktop. A hammer icon confirms the tool is connected.
+Restart Claude Desktop. A hammer icon confirms the tool is connected. Older setups that run `python /path/to/flux-image-mcp/server.py` keep working.
 
 ---
 
@@ -104,8 +106,23 @@ Images are saved to `~/generated_images/`.
 Works without Claude too:
 
 ```bash
-python generate_image.py "a futuristic city" --size 16:9 --count 2
+flux-image "a futuristic city" --size 16:9 --count 2
 ```
+
+(`python generate_image.py ...` from a clone does the same.)
+
+---
+
+## Tests
+
+Hugging Face is replaced by a fake, so the tests need no token and no network:
+
+```bash
+pip install .
+python -m unittest discover -s tests -v
+```
+
+They run on every push in GitHub Actions (Python 3.10 and 3.12).
 
 ---
 

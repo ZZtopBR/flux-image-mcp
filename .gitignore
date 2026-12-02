@@ -12,3 +12,4 @@ generated_images/
 *.swo
 .DS_Store
 Thumbs.db
+build/

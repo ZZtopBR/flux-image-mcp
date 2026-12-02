@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flux-image-mcp"
+version = "1.1.0"
+description = "MCP server that lets Claude generate images with FLUX.1-schnell, plus a standalone CLI."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Luciano de Vasconcellos", email = "contact@t-forge.net" }]
+requires-python = ">=3.10"
+dependencies = ["huggingface_hub>=0.23.0", "mcp[cli]>=1.0.0,<2", "pillow>=10.0.0"]
+keywords = ["mcp", "claude", "flux", "image-generation", "huggingface"]
+
+[project.scripts]
+flux-image-mcp = "flux_image_mcp.server:main"
+flux-image = "flux_image_mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ZZtopBR/flux-image-mcp"
+
+[tool.setuptools.packages.find]
+where = ["src"]
